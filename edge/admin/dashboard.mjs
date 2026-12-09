@@ -354,7 +354,7 @@ export default {
     }
     if (native) {
       if (!await validSession(req, env.ADMIN_LOGIN_KEY)) {
-        if (req.method === "GET" && url.pathname === "/") return loginPage();
+        if (req.method === "GET") return loginPage();
         return reply("Sign-in required", "text/plain; charset=utf-8", 401);
       }
     } else if (!ctx?.access || !env.ACCESS_AUDIENCE || ctx.access.aud !== env.ACCESS_AUDIENCE || !env.ADMIN_EMAILS) {
