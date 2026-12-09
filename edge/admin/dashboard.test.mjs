@@ -108,6 +108,9 @@ const login = (password, source = origin) => new Request(origin + "/login", {
 test("Native login gates publishing, rate-limits attempts and issues an eight-hour host-only session", async () => {
   const form = await dashboard.fetch(request, native, {});
   assert.match(await form.text(), /Admin Password/);
+  const protectedPage = await dashboard.fetch(new Request(origin + "/readership"), native, {});
+  assert.equal(protectedPage.status,200);
+  assert.match(await protectedPage.text(),/Admin Password/);
   assert.equal((await dashboard.fetch(publishRequest(), native, {})).status, 401);
   assert.equal((await dashboard.fetch(login(key, "https://ashtonmilton.net"), native, {})).status, 403);
   assert.equal((await dashboard.fetch(login("de19".repeat(16)), native, {})).status, 401);
