@@ -4,7 +4,7 @@ import { editablePages, translatedPages, openCopy, saveCopy, uploadFile } from "
 import {draftAction, draftDestination, draftList, finishDraft} from "./drafts.mjs";
 import {discardUnusedImage, draftImage, draftImages, stageImage} from "./draft-media.mjs";
 import {releasePages} from "./page-release.mjs";
-import { readership } from "./readership.mjs";
+import { readership, readershipRange } from "./readership.mjs";
 import {eligibleFeatured, featuredSettings, imageLimit, saveFeatured, savePhotoEssay, uploadedImages} from "./editorial.mjs";
 import {changeVisibility, listAssets, removeAsset} from "./removal.mjs";
 import {editorScript} from "./editor-script.mjs";
@@ -287,7 +287,7 @@ function readershipTable({title, rows}) {
     `<tr><td>${escape(label)}</td><td>${number(Number(total))}</td></tr>`).join("")}</tbody></table>`;
 }
 
-function readershipView(report, period, checked, native) {
+function readershipView(report, period, checked, native, requestParams = {}) {
   const reports = report?.reports || [];
   const byTitle = new Map(reports.map((item) => [item.title, item]));
   const totals = new Map((byTitle.get("Event Totals")?.rows || []).map(({label,total}) => [label, Number(total)]));
@@ -296,6 +296,8 @@ function readershipView(report, period, checked, native) {
   const downloads = totals.get("download") || 0;
   const engagement = totals.get("engagement") || 0;
   const search = totals.get("search") || 0;
+  const activeSeconds = byTitle.get("Average Active Viewing Seconds")?.rows?.[0]?.total;
+  const sessions = byTitle.get("Opted-in Session Starts")?.rows?.[0]?.total;
   const unavailable = !report || reports.every(({rows}) => !rows);
   const daily = byTitle.get("Page Views by Day")?.rows;
   const max = Math.max(1, ...(daily || []).map(({total}) => Number(total) || 0));
@@ -310,17 +312,22 @@ function readershipView(report, period, checked, native) {
     return item ? readershipTable(item) : `<div><h3>${escape(title)}</h3><p>Data unavailable.</p></div>`;
   };
   const description = unavailable ? "The readership collector is not connected to a queryable Analytics Engine dataset." :
-    "These are consented browser events, not unique people. Counts include only pages and interactions whose browser permitted measurement; search reporting stores broad subject categories, never typed queries.";
+    "These reports cover browser events permitted by the visitor’s settings; they are not a census of all readers. Basic events use no visitor identifier. Session-level measures appear only for tabs that explicitly opted in.";
+  const range = report || readershipRange(requestParams);
+  const customStart = escape(requestParams.from || range.from || "");
+  const customEnd = escape(requestParams.to || range.to || "");
+  const requestedPeriod = Number(requestParams.period || (typeof period === "number" ? period : 30));
   return `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Readership | Site Administration | Ashton Milton</title><link rel="stylesheet" href="/style.css"><script src="/editor.js" defer></script>
     <header><p><strong>Site Administration</strong></p><p>ashtonmilton.net · Private</p>${native ? '<form method="post" action="/logout"><button type="submit">Sign Out</button></form>' : ""}</header><main>${editorialNav()}
-    <h1>Readership</h1><p class="report-note">${escape(description)}</p><p><small>Last checked ${escape(checked)} UTC. Available history is limited to the most recent 90 days.</small></p>
-    <form class="range-form" method="get"><label>Reporting period<select name="period">${[7,30,90].map((days) => `<option value="${days}"${days === period ? " selected" : ""}>${days} days</option>`).join("")}</select></label><button type="submit">Update Period</button></form>
-    ${unavailable ? "<p role=\"status\">No readership reports are available yet. Confirm the Analytics Engine binding and its dataset configuration.</p>" : `<div class="metric-grid" aria-label="Readership totals for ${period} days"><div class="metric"><span>Measured Page Views</span><strong>${number(views)}</strong></div><div class="metric"><span>Publication Clicks</span><strong>${number(clicks)}</strong></div><div class="metric"><span>Downloads</span><strong>${number(downloads)}</strong></div><div class="metric"><span>Depth Events</span><strong>${number(engagement)}</strong></div><div class="metric"><span>Subject Searches</span><strong>${number(search)}</strong></div></div>`}
-    <section><h2>Daily Readership</h2><p>Page-view events by day, with the latest date at the bottom.</p>${bars}</section>
-    <section><h2>Content and Discovery</h2><div class="tables">${list("Most Viewed Pages")}${list("Most Read Publications")}${list("Publication Clicks")}${list("Downloads")}${list("Work Search Topics")}${list("Outbound Link Clicks")}${list("Referral Sources")}</div></section>
-    <section><h2>Audience and Devices</h2><div class="tables">${list("Reader Countries")}${list("Language Editions")}${list("Devices")}${list("Browsers")}</div></section>
-    <section><h2>Reading and Performance Signals</h2><div class="tables">${list("Reading Depth Events")}${list("Web Vital Averages")}</div><p class="report-note">Depth events count browsers reaching 50% or 90% of a page; they do not identify individual readers or prove that a text was read. Performance figures are browser-observed averages, not official percentile-based Core Web Vitals. Returning readership and a reliable human-versus-automated split are not measured.</p></section>
+    <h1>Readership</h1><p class="report-note">${escape(description)}</p><p><small>Last checked ${escape(checked)} UTC. Analytics Engine retains three months; reports can cover no more than 90 days.</small></p>
+    <form class="range-form" method="get"><label>Quick Period<select name="period">${[[1,"Today"],[7,"7 Days"],[30,"30 Days"],[90,"90 Days"]].map(([days,label]) => `<option value="${days}"${days === requestedPeriod ? " selected" : ""}>${label}</option>`).join("")}<option value="365" disabled>12 Months (Unavailable)</option></select></label><label>From<input type="date" name="from" value="${customStart}" max="${new Date().toISOString().slice(0,10)}"></label><label>To<input type="date" name="to" value="${customEnd}" max="${new Date().toISOString().slice(0,10)}"></label><button type="submit">Update Report</button></form><p><small>Custom dates must fall within the latest 90 days. A twelve-month archive requires a separate storage and retention setup; no historical data is being invented.</small></p>
+    ${unavailable ? "<p role=\"status\">No readership reports are available yet. Confirm that the public Worker is writing to the expected dataset and that this Worker has its Analytics SQL binding.</p>" : `<div class="metric-grid" aria-label="Readership summary"><div class="metric"><span>Measured Page Views</span><strong>${number(views)}</strong></div><div class="metric"><span>Publication Clicks</span><strong>${number(clicks)}</strong></div><div class="metric"><span>Download Link Clicks</span><strong>${number(downloads)}</strong></div><div class="metric"><span>Scroll Events</span><strong>${number(engagement)}</strong></div><div class="metric"><span>Search Topic Selections</span><strong>${number(search)}</strong></div><div class="metric"><span>Mean Active Viewing Seconds</span><strong>${activeSeconds == null ? "—" : number(Number(activeSeconds))}</strong></div><div class="metric"><span>Opted-in Tab Sessions</span><strong>${sessions == null ? "—" : number(Number(sessions))}</strong></div></div>`}
+    <section><h2>Readership Trends</h2><p>Page-view events by day, week and month. The charts report measured browser activity, not unique people.</p>${bars}<div class="tables">${list("Page Views by Week")}${list("Page Views by Month")}</div></section>
+    <section><h2>Content and Discovery</h2><div class="tables">${list("Most Viewed Pages")}${list("Most Viewed Publications")}${list("Publication Clicks")}${list("Download Link Clicks")}${list("Work Search Topics")}${list("Outbound Link Clicks")}${list("Referral Sources")}${list("Referring Domains")}${list("Campaign Sources")}</div></section>
+    <section><h2>Audience and Devices</h2><div class="tables">${list("Reader Countries")}${list("Page Language")}${list("Browser Language")}${list("Devices")}${list("Browsers")}</div><p class="report-note">Geography is the country inferred by Cloudflare, not a precise location. The reports do not currently distinguish a location-triggered language route from a manually opened language URL.</p></section>
+    <section><h2>Reading and Performance Signals</h2><div class="tables">${list("Scroll Depth")}${list("Average Active Viewing Seconds")}${list("Page Performance Signals")}${list("Traffic Classification")}</div><p class="report-note">Scroll depth includes 25%, 50%, 75%, 90% and page-end events; reaching the end does not prove the text was read. Active viewing time is an estimate based on a visible tab and recent interaction, not reading comprehension. Browser-observed performance values are not official percentile-based Core Web Vitals. Traffic classification labels script-enabled events and verified crawlers only when Cloudflare exposes that signal; it does not establish that a visitor is human. Collector validation failures are not retained as readership data.</p></section>
+    <section><h2>Optional Session Measures</h2><div class="tables">${list("Opted-in Session Starts")}${list("Session Entry Pages")}${list("Opted-in Return Visits")}${list("Internal Navigation")}${list("Apparent Session Exit Pages")}</div><p class="report-note">Session measures are collected only after a visitor separately opts in. A 30-minute inactive period begins a new tab session. Entry pages are taken from the first recorded event; apparent exit pages use page-hide signals and may be incomplete when the browser is closed, suspended or navigated in an unusual way. The identifier is temporary and tab-scoped; the system does not infer people or cross-device visits.</p></section>
     <p><a href="https://search.google.com/search-console/">Google Search Console</a> provides Google search queries and impressions. Cloudflare’s edge request totals, including automated requests, remain in the Overview and Cloudflare dashboard.</p></main></html>`;
 }
 
@@ -431,11 +438,11 @@ export default {
     }
     if (req.method !== "GET") return reply("Method not allowed", "text/plain; charset=utf-8", 405);
     if (url.pathname === "/readership") {
-      const period = [7,30,90].includes(Number(url.searchParams.get("period"))) ? Number(url.searchParams.get("period")) : 30;
-      const [report] = await Promise.allSettled([readership(env, period)]);
+      const period = readershipRange(Object.fromEntries(url.searchParams));
+      const [report] = await Promise.allSettled([readership(env, Object.fromEntries(url.searchParams))]);
       const value = report.status === "fulfilled" ? report.value : undefined;
       const checked = new Intl.DateTimeFormat("en-GB", {dateStyle:"medium",timeStyle:"medium",timeZone:"UTC"}).format(new Date());
-      return reply(readershipView(value, period, checked, native), "text/html; charset=utf-8");
+      return reply(readershipView(value, period, checked, native, Object.fromEntries(url.searchParams)), "text/html; charset=utf-8");
     }
     if (url.pathname === "/style.css") return reply(css + publishingCss + editorCss + copyEditorCss + workflowCss, "text/css; charset=utf-8");
     if (url.pathname === "/editor.js") return reply(editorScript, "application/javascript; charset=utf-8");

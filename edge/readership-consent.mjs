@@ -11,7 +11,7 @@ export const switchCss = `#analytics-preference button{display:inline-flex;gap:.
 .analytics-track{box-sizing:border-box;display:inline-flex;align-items:center;width:2.25rem;height:1.25rem;padding:.125rem;border:1px solid currentColor;border-radius:1rem}
 .analytics-track::after{content:"";width:.875rem;height:.875rem;border-radius:50%;background:currentColor}
 [role=switch][aria-checked=true] .analytics-track{justify-content:flex-end;background:var(--gold,#d4af37);color:var(--surface-deep,#10271f);border-color:var(--gold,#d4af37)}`;
-const notice = `<p id="analytics-notice">Readership statistics measure consented page views, publication clicks, downloads, broad referral categories, country, device, browser, language edition, scroll-depth events and basic browser performance. They are on by default in the UK and off elsewhere. Search reporting records broad subject categories, never the words you type. The Analytics switch beside Privacy turns collection off or enables basic statistics. The site remembers your choice on this browser without an analytics identifier.</p>`;
+const notice = `<p id="analytics-notice">Readership statistics measure page views, publication clicks and download-link clicks, broad search topics, referral categories, referring domain, country, device, page and browser language, scroll depth, active viewing estimates and browser performance. Basic statistics are on by default for visitors connecting from the UK and off elsewhere; the Analytics switch changes this setting, and browser privacy signals are honoured. Search reporting never records the words you type. Optional session reporting is off unless you select it; it uses a temporary identifier stored only for this browser tab to group navigation and return visits. The site does not use fingerprinting.</p>`;
 
 export function readershipConsentClient(request, url, enabled, ukDefault = false) {
   if (![client, style].includes(url.pathname)) return null;
@@ -35,13 +35,13 @@ export function addReadershipConsent(request, url, response, enabled) {
         if (!excluded) end.before(`${existing ? "" : '<meta name="readership-events" content="on">'}<link rel="stylesheet" href="${style}"><script defer src="${client}?v=4"></script>`, {html:true});
       });
     }})
-    .on('script[src^="/assets/js/analytics.js"], #analytics-preference, details.footer-privacy > p:nth-of-type(2)', {element(element) { if (!excluded) element.remove(); }})
+    .on('script[src^="/assets/js/analytics.js"], #analytics-preference, #session-analytics-opt-in, details.footer-privacy > p:nth-of-type(2)', {element(element) { if (!excluded) element.remove(); }})
     .on('link[href="/_readership-switch.css"]', {element(element) { if (!excluded) element.remove(); }})
     .on(".footer-preferences", {element() { hasFooterRow = true; }})
     .on("details.footer-privacy", {element(element) {
       if (!excluded) {
         element.before(hasFooterRow ? controls : `<div class="footer-preferences">${controls}`, {html:true});
-        element.append(notice, {html:true});
+        element.append(`${notice}<label id="session-analytics-opt-in" hidden><input type="checkbox"> Include this tab’s navigation in readership statistics. This optional setting is stored only for this tab.</label>`, {html:true});
         if (!hasFooterRow) element.after("</div>", {html:true});
       }
     }})

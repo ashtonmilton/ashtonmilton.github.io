@@ -15,7 +15,8 @@
         <summary>Privacy</summary>
         <p>Cloudflare and GitHub process connection data to serve and protect this site. The country of your connection may determine the profile shown on the homepage. Choosing English can be remembered for up to 180 days. <a href="mailto:hello@ashtonmilton.net">Privacy enquiries</a>.</p>
         {% if analytics.token or analytics.readership %}
-        <p id="analytics-notice">Analytics helps improve the site by measuring page views{% if analytics.readership %}, publication clicks and downloads{% elif analytics.token %} and site performance{% endif %}. It is off by default on this version of the site. Change your choice using the Analytics switch beside Privacy.</p>
+        <p id="analytics-notice">Readership statistics measure page views{% if analytics.readership %}, publication clicks, download-link clicks and broad search topics{% endif %}, together with referral categories, referring domain, country, device, page and browser language, scroll depth, active viewing estimates and browser performance. Basic statistics are on by default for visitors connecting from the UK and off elsewhere; this switch turns them off, and browser privacy signals are honoured. Search reporting never records the words you type.</p>
+        {% if analytics.readership %}<label id="session-analytics-opt-in" hidden><input type="checkbox"> Include this tab’s navigation in readership statistics. This optional setting is stored only for this tab.</label>{% endif %}
         {% endif %}
       </details>
       </div>

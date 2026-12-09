@@ -54,10 +54,13 @@ test("Readership is protected, period-limited and renders real Analytics Engine 
   assert.match(html,/Readership/);
   assert.match(html,/Measured Page Views/);
   assert.match(html,/>12</);
-  assert.match(html,/Most Read Publications/);
-  assert.match(html,/returning readership and a reliable human-versus-automated split are not measured/i);
+  assert.match(html,/Most Viewed Publications/);
+  assert.match(html,/separately opts in/i);
+  assert.match(html,/twelve-month archive requires/i);
+  assert.match(html,/Browser Language/);
+  assert.match(html,/Opted-in Return Visits/);
   assert.ok(queries.every((query) => query.includes("INTERVAL '7' DAY")));
-  assert.equal(queries.length,15);
+  assert.equal(queries.length,27);
 });
 
 test("Publishing checks identity, same origin, permission to release, and input", async (context) => {
