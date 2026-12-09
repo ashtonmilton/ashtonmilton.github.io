@@ -37,7 +37,16 @@ export function startReadership(defaultBasic = false) {
   });
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.("a[href]");
-    if (!link || link.origin !== location.origin) return;
+    if (!link) return;
+    if (link.origin !== location.origin) {
+      let host;
+      try { host = new URL(link.href).hostname; } catch { return; }
+      const known = {"google.com":"Google","bing.com":"Bing","baidu.com":"Baidu","duckduckgo.com":"DuckDuckGo",
+        "linkedin.com":"LinkedIn","instagram.com":"Instagram","facebook.com":"Facebook","reddit.com":"Reddit","wikipedia.org":"Wikipedia"};
+      const category = Object.entries(known).find(([domain]) => host === domain || host.endsWith(`.${domain}`))?.[1] || "Other website";
+      send("outbound", location.pathname, category);
+      return;
+    }
     if (link.matches(".writing-card")) send("work-click", link.pathname, "Work");
     if (/^\/(?:assets\/uploads|publications\/files)\//.test(link.pathname) && /\.(pdf|csv|docx|xlsx|pptx)$/i.test(link.pathname)) {
       send("download", link.pathname, "Download");
@@ -50,6 +59,40 @@ export function startReadership(defaultBasic = false) {
       send("page", location.pathname, source())?.then((accepted) => {
         if (controls) controls.dataset.readershipStatus = accepted ? "accepted" : "unavailable";
       });
+      const reached = new Set();
+      const measureDepth = () => {
+        const height = Math.max(Number(document.documentElement.scrollHeight) || 0, Number(document.body?.scrollHeight) || 0);
+        if (!height) return;
+        const viewport = Number(globalThis.innerHeight) || Number(document.documentElement.clientHeight) || 1;
+        const progress = ((Number(globalThis.scrollY) || 0) + viewport) / Math.max(height, viewport);
+        for (const level of [50, 90]) if (progress >= level / 100 && !reached.has(level)) {
+          reached.add(level);
+          send("engagement", location.pathname, `${level}%`);
+        }
+      };
+      globalThis.addEventListener?.("scroll", measureDepth, {passive:true});
+      globalThis.addEventListener?.("resize", measureDepth, {passive:true});
+      measureDepth();
+      const observed = {LCP:0, "Layout shift sum":0, "Interaction latency":0};
+      const observe = (type,callback,options = {}) => {
+        try { new PerformanceObserver(callback).observe({type,buffered:true,...options}); } catch { /* PerformanceObserver support varies by browser. */ }
+      };
+      observe("largest-contentful-paint",(list) => {
+        const last = list.getEntries().at(-1);
+        if (last) observed.LCP = last.startTime;
+      });
+      observe("layout-shift",(list) => {
+        for (const entry of list.getEntries()) if (!entry.hadRecentInput) observed["Layout shift sum"] += entry.value;
+      });
+      observe("event",(list) => {
+        for (const entry of list.getEntries()) observed["Interaction latency"] = Math.max(observed["Interaction latency"], entry.duration);
+      },{durationThreshold:16});
+      globalThis.addEventListener?.("pagehide", () => {
+        for (const [metric,value] of Object.entries(observed)) if (value > 0) {
+          fetch("/_readership", {method:"POST",credentials:"omit",keepalive:true,headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({kind:"vital",path:location.pathname,detail:metric,value})}).catch(() => {});
+        }
+      }, {once:true});
     }
     if (privateSignal || preference !== "allow" || !token || document.querySelector("#web-analytics-beacon")) return;
     const script = document.createElement("script");

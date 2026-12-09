@@ -15,3 +15,17 @@ test("Optional readership accepts only coarse validated events and never stores 
   assert.equal((await recordReadership(req(event), env)).status, 204);
   assert.deepEqual(writes, [{indexes: ["search"], blobs: ["search", "/writing/", "Education", "Unknown", "Unknown", "Other or unknown", "en"], doubles: [1]}]);
 });
+
+test("Engagement, outbound and performance events accept only bounded coarse values", async () => {
+  const writes = [];
+  const env = {READERSHIP_ENABLED:"on",READERSHIP_EVENTS:{writeDataPoint:(row)=>writes.push(row)},READERSHIP_LIMIT:{limit:async()=>({success:true})}};
+  const post = (body) => recordReadership(new Request("https://ashtonmilton.net/_readership",{method:"POST",headers:{Origin:"https://ashtonmilton.net"},body:JSON.stringify(body)}),env);
+  assert.equal((await post({kind:"engagement",path:"/writing/an-essay/",detail:"90%"})).status,204);
+  assert.equal((await post({kind:"outbound",path:"/contact/",detail:"LinkedIn"})).status,204);
+  assert.equal((await post({kind:"vital",path:"/writing/an-essay/",detail:"LCP",value:1420.5})).status,204);
+  assert.equal((await post({kind:"vital",path:"/writing/an-essay/",detail:"INP",value:12})).status,400);
+  assert.equal((await post({kind:"vital",path:"/writing/an-essay/",detail:"LCP",value:Infinity})).status,400);
+  assert.equal((await post({kind:"engagement",path:"/writing/an-essay/",detail:"Reader Ashton"})).status,400);
+  assert.equal(writes[2].doubles[0],1420.5);
+  assert.equal(writes[2].blobs[2],"LCP");
+});

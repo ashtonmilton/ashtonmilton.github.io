@@ -37,6 +37,29 @@ test("Allowed dashboard uses upstream data, escapes catalogue text and does not 
   assert.match(html, /Edge analytics unavailable/);
 });
 
+test("Readership is protected, period-limited and renders real Analytics Engine results", async () => {
+  const queries = [];
+  const analytics = {query:async ({query}) => {
+    queries.push(query);
+    if (query.includes("blob1 IN (")) return {data:[{label:"page",total:12},{label:"engagement",total:8},{label:"work-click",total:3},{label:"download",total:1},{label:"search",total:2}]};
+    if (query.includes("toDate(timestamp)")) return {data:[{label:"2026-12-08",total:12}]};
+    if (query.includes("blob2 AS label")) return {data:[{label:"/writing/test-essay/",total:7}]};
+    return {data:[]};
+  }};
+  const denied = await dashboard.fetch(new Request(origin + "/readership?period=7"), {...env,ANALYTICS_SQL:analytics}, {});
+  assert.equal(denied.status,403);
+  const response = await dashboard.fetch(new Request(origin + "/readership?period=7"), {...env,ANALYTICS_SQL:analytics}, identity("owner@example.test"));
+  assert.equal(response.status,200);
+  const html = await response.text();
+  assert.match(html,/Readership/);
+  assert.match(html,/Measured Page Views/);
+  assert.match(html,/>12</);
+  assert.match(html,/Most Read Publications/);
+  assert.match(html,/returning readership and a reliable human-versus-automated split are not measured/i);
+  assert.ok(queries.every((query) => query.includes("INTERVAL '7' DAY")));
+  assert.equal(queries.length,15);
+});
+
 test("Publishing checks identity, same origin, permission to release, and input", async (context) => {
   const server = context.mock.method(globalThis, "fetch", async () => { throw new Error("Unexpected request"); });
   const authorised = identity("owner@example.test");

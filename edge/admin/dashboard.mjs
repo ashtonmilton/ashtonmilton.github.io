@@ -17,7 +17,7 @@ const isoDate = (date) => date.toISOString().slice(0, 10);
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 const number = (value) => Number.isFinite(value) ? new Intl.NumberFormat("en-GB").format(value) : "Unavailable";
-const css = `*{box-sizing:border-box}body{margin:0;background:#16352c;color:#faf6ed;font:1rem/1.55 Avenir,system-ui,sans-serif}header,main{max-width:72rem;margin:auto;padding:1.5rem}header,section{border-bottom:1px solid #faf6ed55}section{padding:1rem 0 1.75rem}h1{font-size:2rem;margin:.25rem 0}h2{font-size:1.4rem}h3{font-size:1rem}a{color:#ead28d}a:focus-visible{outline:2px solid #fff;outline-offset:3px}table{width:100%;border-collapse:collapse;table-layout:fixed}caption{text-align:left;font-weight:600;margin:.5rem 0}th,td{text-align:left;padding:.45rem 0;border-bottom:1px solid #faf6ed33;overflow-wrap:anywhere}th:last-child,td:last-child{text-align:right;width:8rem}.tables{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}dt{font-weight:600}dd{margin:0 0 .75rem}small{color:#faf6edda}`;
+const css = `*{box-sizing:border-box}body{margin:0;background:#16352c;color:#faf6ed;font:1rem/1.55 Avenir,system-ui,sans-serif}header,main{max-width:72rem;margin:auto;padding:1.5rem}header,section{border-bottom:1px solid #faf6ed55}section{padding:1rem 0 1.75rem}h1{font-size:2rem;margin:.25rem 0}h2{font-size:1.4rem}h3{font-size:1rem}a{color:#ead28d}a:focus-visible{outline:2px solid #fff;outline-offset:3px}table{width:100%;border-collapse:collapse;table-layout:fixed}caption{text-align:left;font-weight:600;margin:.5rem 0}th,td{text-align:left;padding:.45rem 0;border-bottom:1px solid #faf6ed33;overflow-wrap:anywhere}th:last-child,td:last-child{text-align:right;width:8rem}.tables{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}dt{font-weight:600}dd{margin:0 0 .75rem}small{color:#faf6edda}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.75rem;margin:1rem 0}.metric{border-top:2px solid #c5a253;padding:.65rem 0}.metric strong{display:block;font-size:1.65rem;font-weight:500}.range-form{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem}.range-form label{min-width:12rem}.range-form button{min-height:2.5rem}.trend{display:grid;gap:.4rem;list-style:none;padding:0}.trend li{display:grid;grid-template-columns:6rem minmax(3rem,1fr) 3rem;align-items:center;gap:.65rem;font-variant-numeric:tabular-nums}.trend-bar{height:.65rem;background:#c5a253;min-width:2px}.trend time{font-size:.875rem}.report-note{max-width:58rem;color:#faf6edda}@media(max-width:38rem){header,main{padding:1rem}.trend li{grid-template-columns:4.4rem minmax(2rem,1fr) 2.5rem;gap:.4rem}}`;
 
 const publishingCss = `.form-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}.form-fields .wide{grid-column:1/-1}label{display:block;font-weight:600}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin-top:.35rem;padding:.55rem;border:1px solid #faf6ed70;background:#102c25;color:#faf6ed;font:inherit}textarea{resize:vertical}.publish-confirm{margin:1.25rem 0}button{font:inherit;font-weight:600;padding:.6rem 1rem;background:#ead28d;color:#182923;border:0;cursor:pointer}button:focus-visible{outline:2px solid white;outline-offset:3px}.publish-status{border-inline-start:2px solid #ead28d;padding-inline-start:1rem}`;
 const editorCss = `[hidden]{display:none!important}.photo-edit-grid{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1rem;padding:.75rem 0 1rem}.photo-preview,.media-list img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#102c25}.photo-actions{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}.photo-actions button{width:2.75rem;height:2.75rem;padding:0}.photo-actions button:disabled{opacity:.45;cursor:default}[data-drag]{cursor:grab}[data-photo]{border-block-end:1px solid #faf6ed55;padding:.65rem 0}.media-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}.media-list h2{overflow-wrap:anywhere}@media(max-width:40rem){.photo-edit-grid{grid-template-columns:minmax(0,1fr)}.photo-preview{max-width:20rem}}`;
@@ -61,7 +61,7 @@ function editPage(body, status = 200, title = "Edit Work") {
 
 const approved = '<label class="publish-confirm"><input type="checkbox" name="confirm" value="yes" required> I approve this for publication.</label>';
 const option = (value, label, selected) => `<option value="${escape(value)}"${value === selected ? " selected" : ""}>${escape(label)}</option>`;
-const editorialLinks = [["/", "Overview"], ["/drafts", "Drafts"], ["/content", "Pages"], ["/edit", "Work"], ["/featured", "Featured Work"], ["/photos", "New Photo Essay"], ["/media", "Public Files"]];
+const editorialLinks = [["/", "Overview"], ["/readership", "Readership"], ["/drafts", "Drafts"], ["/content", "Pages"], ["/edit", "Work"], ["/featured", "Featured Work"], ["/photos", "New Photo Essay"], ["/media", "Public Files"]];
 const editorialNav = () => `<nav class="admin-nav" aria-label="Editorial tools">${editorialLinks.map(([href,label]) => `<a href="${href}">${label}</a>`).join("")}</nav>`;
 const workflowCss = `.admin-nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:0 0 1rem}.admin-nav a{padding:.35rem 0}.admin-nav [aria-current]{color:#faf6ed;font-weight:650;text-underline-offset:.25em}.draft-tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}.draft-tools p{flex-basis:100%;margin:0}.draft-tools button{background:none;border:1px solid #faf6ed70;color:#faf6ed}.list-tools{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem}.list-tools label{flex:1 1 12rem}.work-list{padding-inline-start:1.25rem}.work-list li{padding:.35rem 0}`;
 const draftTools = '<div class="draft-tools" data-draft-tools hidden><button type="button" data-draft-save>Save Private Draft</button><button type="button" data-draft-restore hidden>Restore Draft</button><button type="button" data-draft-discard hidden>Discard Draft</button><p role="status"></p></div>';
@@ -287,6 +287,43 @@ function readershipTable({title, rows}) {
     `<tr><td>${escape(label)}</td><td>${number(Number(total))}</td></tr>`).join("")}</tbody></table>`;
 }
 
+function readershipView(report, period, checked, native) {
+  const reports = report?.reports || [];
+  const byTitle = new Map(reports.map((item) => [item.title, item]));
+  const totals = new Map((byTitle.get("Event Totals")?.rows || []).map(({label,total}) => [label, Number(total)]));
+  const views = totals.get("page") || 0;
+  const clicks = totals.get("work-click") || 0;
+  const downloads = totals.get("download") || 0;
+  const engagement = totals.get("engagement") || 0;
+  const search = totals.get("search") || 0;
+  const unavailable = !report || reports.every(({rows}) => !rows);
+  const daily = byTitle.get("Page Views by Day")?.rows;
+  const max = Math.max(1, ...(daily || []).map(({total}) => Number(total) || 0));
+  const bars = daily?.length ? `<ol class="trend" aria-label="Daily page views">${daily.map(({label,total}) => {
+    const value = Number(total) || 0;
+    const date = String(label).slice(0, 10);
+    const width = Math.max(value ? 2 : 0, Math.round(value / max * 100));
+    return `<li><time datetime="${escape(date)}">${escape(date.slice(5))}</time><span class="trend-bar" style="width:${width}%" aria-hidden="true"></span><span>${number(value)}</span></li>`;
+  }).join("")}</ol>` : `<p>${daily ? "No page-view events in this period." : "Trend data unavailable."}</p>`;
+  const list = (title) => {
+    const item = byTitle.get(title);
+    return item ? readershipTable(item) : `<div><h3>${escape(title)}</h3><p>Data unavailable.</p></div>`;
+  };
+  const description = unavailable ? "The readership collector is not connected to a queryable Analytics Engine dataset." :
+    "These are consented browser events, not unique people. Counts include only pages and interactions whose browser permitted measurement; search reporting stores broad subject categories, never typed queries.";
+  return `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Readership | Site Administration | Ashton Milton</title><link rel="stylesheet" href="/style.css"><script src="/editor.js" defer></script>
+    <header><p><strong>Site Administration</strong></p><p>ashtonmilton.net · Private</p>${native ? '<form method="post" action="/logout"><button type="submit">Sign Out</button></form>' : ""}</header><main>${editorialNav()}
+    <h1>Readership</h1><p class="report-note">${escape(description)}</p><p><small>Last checked ${escape(checked)} UTC. Available history is limited to the most recent 90 days.</small></p>
+    <form class="range-form" method="get"><label>Reporting period<select name="period">${[7,30,90].map((days) => `<option value="${days}"${days === period ? " selected" : ""}>${days} days</option>`).join("")}</select></label><button type="submit">Update Period</button></form>
+    ${unavailable ? "<p role=\"status\">No readership reports are available yet. Confirm the Analytics Engine binding and its dataset configuration.</p>" : `<div class="metric-grid" aria-label="Readership totals for ${period} days"><div class="metric"><span>Measured Page Views</span><strong>${number(views)}</strong></div><div class="metric"><span>Publication Clicks</span><strong>${number(clicks)}</strong></div><div class="metric"><span>Downloads</span><strong>${number(downloads)}</strong></div><div class="metric"><span>Depth Events</span><strong>${number(engagement)}</strong></div><div class="metric"><span>Subject Searches</span><strong>${number(search)}</strong></div></div>`}
+    <section><h2>Daily Readership</h2><p>Page-view events by day, with the latest date at the bottom.</p>${bars}</section>
+    <section><h2>Content and Discovery</h2><div class="tables">${list("Most Viewed Pages")}${list("Most Read Publications")}${list("Publication Clicks")}${list("Downloads")}${list("Work Search Topics")}${list("Outbound Link Clicks")}${list("Referral Sources")}</div></section>
+    <section><h2>Audience and Devices</h2><div class="tables">${list("Reader Countries")}${list("Language Editions")}${list("Devices")}${list("Browsers")}</div></section>
+    <section><h2>Reading and Performance Signals</h2><div class="tables">${list("Reading Depth Events")}${list("Web Vital Averages")}</div><p class="report-note">Depth events count browsers reaching 50% or 90% of a page; they do not identify individual readers or prove that a text was read. Performance figures are browser-observed averages, not official percentile-based Core Web Vitals. Returning readership and a reliable human-versus-automated split are not measured.</p></section>
+    <p><a href="https://search.google.com/search-console/">Google Search Console</a> provides Google search queries and impressions. Cloudflare’s edge request totals, including automated requests, remain in the Overview and Cloudflare dashboard.</p></main></html>`;
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -393,6 +430,13 @@ export default {
       }
     }
     if (req.method !== "GET") return reply("Method not allowed", "text/plain; charset=utf-8", 405);
+    if (url.pathname === "/readership") {
+      const period = [7,30,90].includes(Number(url.searchParams.get("period"))) ? Number(url.searchParams.get("period")) : 30;
+      const [report] = await Promise.allSettled([readership(env, period)]);
+      const value = report.status === "fulfilled" ? report.value : undefined;
+      const checked = new Intl.DateTimeFormat("en-GB", {dateStyle:"medium",timeStyle:"medium",timeZone:"UTC"}).format(new Date());
+      return reply(readershipView(value, period, checked, native), "text/html; charset=utf-8");
+    }
     if (url.pathname === "/style.css") return reply(css + publishingCss + editorCss + copyEditorCss + workflowCss, "text/css; charset=utf-8");
     if (url.pathname === "/editor.js") return reply(editorScript, "application/javascript; charset=utf-8");
     if (url.pathname === "/edit") {
@@ -427,12 +471,12 @@ export default {
     const commit = url.searchParams.get("commit") || "";
     const post = url.searchParams.get("post") || "";
     const receipt = /^[a-f0-9]{40}$/.test(commit) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post);
-    const [health, catalogue, stats, deployment, readerReport, historic] = await Promise.allSettled([
+    const [health, catalogue, stats, deployment, historic] = await Promise.allSettled([
       request(origin + "/?source=admin-health", {method: "HEAD"}),
       request(origin + "/catalogue.json").then((response) => response.json()),
       traffic(env),
       receipt ? publicationStatus(commit) : null,
-      readership(env), existingTraffic(env)
+      existingTraffic(env)
     ]);
     const items = catalogue.status === "fulfilled" && Array.isArray(catalogue.value) ? catalogue.value : null;
     const statsData = stats.status === "fulfilled" ? stats.value : null;
@@ -447,9 +491,8 @@ export default {
       <section><h2>Infrastructure</h2><dl><dt>HTTPS availability</dt><dd>${health.status === "fulfilled" ? "Public site responded successfully." : "Public site check failed."} Checked ${escape(checked)} UTC.</dd>
       <dt>Deployment and monitoring</dt><dd><a href="${workflow}">GitHub Actions</a></dd>
       <dt>DNS and security events</dt><dd><a href="https://dash.cloudflare.com/">Open Cloudflare</a></dd></dl></section>
-      <section id="readership"><h2>Readership</h2><p>Measured browser activity over the last 30 days. Basic readership statistics are on by default in the UK, with an opt-out; other readers and optional analytics require opt-in. Counts may be sampled and do not represent unique readers.</p>
-      <p><small>Last checked ${escape(checked)} UTC.</small> <a href="/?readership=${Date.now()}#readership">Refresh Readership</a></p>
-      ${Array.isArray(readerReport.value) ? `<div class="tables">${readerReport.value.map(readershipTable).join("")}</div>` : "<p>Browser activity reporting is not connected.</p>"}
+      <section id="readership"><h2>Readership</h2><p>Consent-based browser activity reports are available for 7, 30 or 90 days. Counts do not represent unique readers.</p>
+      <p><a href="/readership">Open Detailed Readership</a></p>
       <p><a href="https://search.google.com/search-console/">Google Search Console</a> reports search queries from Google, rather than searches within Work.</p></section>
       <section><h2>Edge Traffic</h2><p>Cloudflare edge requests, last seven days plus today (UTC). Counts can be sampled and include bots. They are not unique people or browser page views.</p>
       ${statsData ? `<div class="tables">${table("Daily Traffic", "Day", statsData.time, "date")}${table("Writing Requests", "Path", statsData.paths, "clientRequestPath")}${table("Countries", "Country", statsData.countries, "clientCountryName")}</div>`
