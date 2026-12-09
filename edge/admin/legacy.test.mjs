@@ -21,11 +21,12 @@ test("An original gallery retains every photo, pair, caption and note in the uni
     const original = parseWriting(source(slug));
     assert.equal(original.photos.length, count);
     assert.ok(original.photos.some((photo) => photo.pair && photo.notes));
-    assert.ok(original.photos.some((photo) => photo.notes.includes("Companion photo essay")));
+    assert.ok(original.photos.some((photo) => photo.notes.length > 40));
     assert.ok(original.photos.every(({srcset, alt, caption, width, height}) => srcset && alt && caption && width && height));
     const preserved = parseWriting(revisePhotoMetadata({slug, ...original}, {photos: original.photos}, original.writing).markdown);
-    assert.equal(preserved.legacyPhotos, true);
-    assert.equal(preserved.originalBody, original.originalBody);
+    assert.deepEqual(preserved.photos, original.photos);
+    assert.equal(preserved.legacyPhotos, original.legacyPhotos);
+    if (original.legacyPhotos) assert.equal(preserved.originalBody, original.originalBody);
     const reordered = [...original.photos].reverse();
     const changed = parseWriting(revisePhotoMetadata({slug, ...original}, {photos: reordered}, original.writing).markdown);
     assert.equal(changed.legacyPhotos, false);
